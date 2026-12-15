@@ -112,6 +112,18 @@ class QueryTest extends TestCase
     }
 
     /**
+     * The same choice the tool makes: PHP 8.5 warns about the old constant name.
+     *
+     * @return int
+     */
+    private static function bufferedQueryAttribute(): int
+    {
+        return class_exists(\Pdo\Mysql::class)
+            ? \Pdo\Mysql::ATTR_USE_BUFFERED_QUERY
+            : \PDO::MYSQL_ATTR_USE_BUFFERED_QUERY;
+    }
+
+    /**
      * @param list<string>|null $aclMapLines Null uses {@see self::ACL_MAP}.
      * @return Query
      */
@@ -788,7 +800,7 @@ class QueryTest extends TestCase
         $pdo->method('getAttribute')->willReturn(true);
         $pdo->method('setAttribute')->willReturnCallback(
             static function (int $attribute, $value) use (&$calls): bool {
-                if ($attribute === \PDO::MYSQL_ATTR_USE_BUFFERED_QUERY) {
+                if ($attribute === self::bufferedQueryAttribute()) {
                     $calls[] = $value;
                 }
                 return true;
@@ -847,7 +859,7 @@ class QueryTest extends TestCase
         $pdo->method('getAttribute')->willReturn(true);
         $pdo->method('setAttribute')->willReturnCallback(
             static function (int $attribute, $value) use (&$calls): bool {
-                if ($attribute === \PDO::MYSQL_ATTR_USE_BUFFERED_QUERY) {
+                if ($attribute === self::bufferedQueryAttribute()) {
                     $calls[] = $value;
                 }
                 return true;
@@ -947,7 +959,7 @@ class QueryTest extends TestCase
         $pdo->method('getAttribute')->willReturn(true);
         $pdo->method('setAttribute')->willReturnCallback(
             static function (int $attribute, $value) use (&$calls): bool {
-                if ($attribute === \PDO::MYSQL_ATTR_USE_BUFFERED_QUERY) {
+                if ($attribute === self::bufferedQueryAttribute()) {
                     $calls[] = $value;
                 }
                 return true;
@@ -1087,11 +1099,16 @@ class QueryTest extends TestCase
 
         $schema = $tool->getInputSchema();
 
-        self::assertIsArray($schema['properties']);
-        self::assertSame(250, $schema['properties']['limit']['maximum']);
-        self::assertSame(1, $schema['properties']['limit']['minimum']);
-        self::assertSame(6, $schema['properties']['query']['minLength']);
-        self::assertSame(8000, $schema['properties']['query']['maxLength']);
+        $properties = $schema['properties'];
+        self::assertIsArray($properties);
+        $limit = $properties['limit'];
+        $query = $properties['query'];
+        self::assertIsArray($limit);
+        self::assertIsArray($query);
+        self::assertSame(250, $limit['maximum']);
+        self::assertSame(1, $limit['minimum']);
+        self::assertSame(6, $query['minLength']);
+        self::assertSame(8000, $query['maxLength']);
         self::assertSame(['query'], $schema['required']);
     }
 
@@ -1248,6 +1265,7 @@ class QueryTest extends TestCase
         $items = $xml->xpath(
             '//type[@name="Magebit\Mcp\Model\Tool\ToolRegistry"]/arguments/argument[@name="tools"]/item'
         );
+        self::assertIsArray($items);
         self::assertNotEmpty($items, 'di.xml registers no tools.');
 
         $registered = [];

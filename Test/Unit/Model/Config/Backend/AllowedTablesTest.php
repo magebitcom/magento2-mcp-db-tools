@@ -154,6 +154,7 @@ class AllowedTablesTest extends TestCase
 
         foreach (['allowed_tables' => AllowedTables::class, 'extra_denied_tables' => DeniedTables::class] as $id => $c) {
             $models = $xml->xpath(sprintf('//field[@id="%s"]/backend_model', $id));
+            self::assertIsArray($models);
             self::assertNotEmpty($models, sprintf('`%s` declares no backend model.', $id));
             self::assertSame($c, ltrim((string) $models[0], '\\'));
         }
