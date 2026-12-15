@@ -10,6 +10,7 @@ namespace Magebit\McpDbTools\Test\Unit\Model\Sql;
 
 use Magebit\McpDbTools\Model\Sql\Lexer;
 use Magebit\McpDbTools\Model\Sql\TableReferenceScanner;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -67,6 +68,7 @@ class TableReferenceScannerTest extends TestCase
      * @param list<string> $expected
      * @return void
      */
+    #[DataProvider('extractionProvider')]
     public function testExtractsOnlyIdentifiersInTablePositions(string $sql, array $expected): void
     {
         $lexed = (new Lexer())->tokenize($sql);

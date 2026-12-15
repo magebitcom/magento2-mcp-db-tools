@@ -17,6 +17,7 @@ use Magebit\McpDbTools\Model\Sql\TableReferenceScanner;
 use Magebit\McpDbTools\Model\TableAccessPolicy;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\App\DeploymentConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class DbToolsConfigTest extends TestCase
@@ -64,6 +65,7 @@ class DbToolsConfigTest extends TestCase
      * @param list<string> $expected
      * @return void
      */
+    #[DataProvider('tableListProvider')]
     public function testAllowedTablesParsing(mixed $raw, array $expected): void
     {
         $config = $this->config([DbToolsConfig::XML_PATH_ALLOWED_TABLES => $raw]);
@@ -124,6 +126,7 @@ class DbToolsConfigTest extends TestCase
      * @param array<string, string> $expected
      * @return void
      */
+    #[DataProvider('tableAclMapProvider')]
     public function testTableAclMapParsing(mixed $raw, array $expected): void
     {
         $config = $this->config([DbToolsConfig::XML_PATH_TABLE_ACL_MAP => $raw]);
@@ -155,6 +158,7 @@ class DbToolsConfigTest extends TestCase
      * @param int $expected
      * @return void
      */
+    #[DataProvider('positiveIntProvider')]
     public function testDefaultRowsFallsBackSafely(mixed $raw, int $expected): void
     {
         $config = $this->config([DbToolsConfig::XML_PATH_DEFAULT_ROWS => $raw]);
@@ -245,6 +249,7 @@ class DbToolsConfigTest extends TestCase
         self::assertInstanceOf(\SimpleXMLElement::class, $xml);
 
         $values = $xml->xpath('/config/default/magebit_mcp_db_tools/general/table_acl_map');
+        self::assertIsArray($values);
         self::assertNotEmpty($values, 'etc/config.xml declares no table_acl_map default.');
 
         $scopeConfig = $this->createMock(ScopeConfigInterface::class);
@@ -262,6 +267,7 @@ class DbToolsConfigTest extends TestCase
         self::assertInstanceOf(\SimpleXMLElement::class, $xml);
 
         $resources = $xml->xpath('//section[@id="magebit_mcp_db_tools"]/resource');
+        self::assertIsArray($resources);
         self::assertNotEmpty($resources);
         self::assertSame('Magebit_McpDbTools::config', (string) $resources[0]);
     }

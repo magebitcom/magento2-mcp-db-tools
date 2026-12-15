@@ -672,8 +672,8 @@ class Query implements ToolInterface, ContextualAclAwareInterface
         }
 
         try {
-            $previous = $pdo->getAttribute(\PDO::MYSQL_ATTR_USE_BUFFERED_QUERY);
-            $pdo->setAttribute(\PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, false);
+            $previous = $pdo->getAttribute($this->bufferedQueryAttribute());
+            $pdo->setAttribute($this->bufferedQueryAttribute(), false);
 
             return ['pdo' => $pdo, 'buffered' => !is_bool($previous) || $previous];
         } catch (Throwable $exception) {
@@ -698,7 +698,7 @@ class Query implements ToolInterface, ContextualAclAwareInterface
         }
 
         try {
-            $buffering['pdo']->setAttribute(\PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, $buffering['buffered']);
+            $buffering['pdo']->setAttribute($this->bufferedQueryAttribute(), $buffering['buffered']);
         } catch (Throwable $exception) {
             // Leaving the shared connection unbuffered would break the next query on it, so this is
             // one of the few places worth an error-level line.
@@ -707,6 +707,18 @@ class Query implements ToolInterface, ContextualAclAwareInterface
                 ['exception' => $exception->getMessage()]
             );
         }
+    }
+
+    /**
+     * PHP 8.5 warns about the old constant name, so the new name is used where it exists (PHP 8.4+).
+     *
+     * @return int
+     */
+    private function bufferedQueryAttribute(): int
+    {
+        return class_exists(\Pdo\Mysql::class)
+            ? \Pdo\Mysql::ATTR_USE_BUFFERED_QUERY
+            : \PDO::MYSQL_ATTR_USE_BUFFERED_QUERY;
     }
 
     /**

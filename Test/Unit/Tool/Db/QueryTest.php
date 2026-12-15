@@ -24,6 +24,7 @@ use Magento\Framework\App\DeploymentConfig;
 use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\DB\Adapter\AdapterInterface;
 use Magento\Framework\Exception\LocalizedException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -108,6 +109,18 @@ class QueryTest extends TestCase
     private static function quoter(): callable
     {
         return static fn (mixed $value): string => "'" . (is_scalar($value) ? (string) $value : '') . "'";
+    }
+
+    /**
+     * The same choice the tool makes: PHP 8.5 warns about the old constant name.
+     *
+     * @return int
+     */
+    private static function bufferedQueryAttribute(): int
+    {
+        return class_exists(\Pdo\Mysql::class)
+            ? \Pdo\Mysql::ATTR_USE_BUFFERED_QUERY
+            : \PDO::MYSQL_ATTR_USE_BUFFERED_QUERY;
     }
 
     /**
@@ -787,7 +800,7 @@ class QueryTest extends TestCase
         $pdo->method('getAttribute')->willReturn(true);
         $pdo->method('setAttribute')->willReturnCallback(
             static function (int $attribute, $value) use (&$calls): bool {
-                if ($attribute === \PDO::MYSQL_ATTR_USE_BUFFERED_QUERY) {
+                if ($attribute === self::bufferedQueryAttribute()) {
                     $calls[] = $value;
                 }
                 return true;
@@ -846,7 +859,7 @@ class QueryTest extends TestCase
         $pdo->method('getAttribute')->willReturn(true);
         $pdo->method('setAttribute')->willReturnCallback(
             static function (int $attribute, $value) use (&$calls): bool {
-                if ($attribute === \PDO::MYSQL_ATTR_USE_BUFFERED_QUERY) {
+                if ($attribute === self::bufferedQueryAttribute()) {
                     $calls[] = $value;
                 }
                 return true;
@@ -946,7 +959,7 @@ class QueryTest extends TestCase
         $pdo->method('getAttribute')->willReturn(true);
         $pdo->method('setAttribute')->willReturnCallback(
             static function (int $attribute, $value) use (&$calls): bool {
-                if ($attribute === \PDO::MYSQL_ATTR_USE_BUFFERED_QUERY) {
+                if ($attribute === self::bufferedQueryAttribute()) {
                     $calls[] = $value;
                 }
                 return true;
@@ -1086,11 +1099,16 @@ class QueryTest extends TestCase
 
         $schema = $tool->getInputSchema();
 
-        self::assertIsArray($schema['properties']);
-        self::assertSame(250, $schema['properties']['limit']['maximum']);
-        self::assertSame(1, $schema['properties']['limit']['minimum']);
-        self::assertSame(6, $schema['properties']['query']['minLength']);
-        self::assertSame(8000, $schema['properties']['query']['maxLength']);
+        $properties = $schema['properties'];
+        self::assertIsArray($properties);
+        $limit = $properties['limit'];
+        $query = $properties['query'];
+        self::assertIsArray($limit);
+        self::assertIsArray($query);
+        self::assertSame(250, $limit['maximum']);
+        self::assertSame(1, $limit['minimum']);
+        self::assertSame(6, $query['minLength']);
+        self::assertSame(8000, $query['maxLength']);
         self::assertSame(['query'], $schema['required']);
     }
 
@@ -1153,6 +1171,7 @@ class QueryTest extends TestCase
      * @param mixed $query
      * @return void
      */
+    #[DataProvider('unresolvableArgumentProvider')]
     public function testNothingResolvableYieldsAnEmptyListNeverABlankResource(mixed $query): void
     {
         $resources = $this->tool()->getContextualAclResources(['query' => $query]);
@@ -1246,6 +1265,7 @@ class QueryTest extends TestCase
         $items = $xml->xpath(
             '//type[@name="Magebit\Mcp\Model\Tool\ToolRegistry"]/arguments/argument[@name="tools"]/item'
         );
+        self::assertIsArray($items);
         self::assertNotEmpty($items, 'di.xml registers no tools.');
 
         $registered = [];
@@ -1262,6 +1282,7 @@ class QueryTest extends TestCase
      * @param string $fragment
      * @return void
      */
+    #[DataProvider('descriptionRuleProvider')]
     public function testDescriptionStatesTheRulesTheLlmCannotDiscover(string $fragment): void
     {
         self::assertStringContainsStringIgnoringCase($fragment, $this->tool()->getDescription());
@@ -1270,7 +1291,7 @@ class QueryTest extends TestCase
     /**
      * @return array<string, array{string}>
      */
-    public function descriptionRuleProvider(): array
+    public static function descriptionRuleProvider(): array
     {
         return [
             'read only' => ['read-only'],
