@@ -14,6 +14,7 @@ use Magebit\McpDbTools\Model\TableAclMap;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\App\DeploymentConfig;
 use Magento\Framework\Config\ConfigOptionsListConstants;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -119,6 +120,7 @@ class TableAclMapTest extends TestCase
      * @param string $line
      * @return void
      */
+    #[DataProvider('malformedResourceProvider')]
     public function testAResourceThatCouldNeverResolveLeavesTheTableUnmapped(string $line): void
     {
         $map = $this->map($line);

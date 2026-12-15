@@ -18,6 +18,7 @@ use Magebit\McpDbTools\Model\TableAccessPolicy;
 use Magento\Framework\App\DeploymentConfig;
 use Magento\Framework\Config\ConfigOptionsListConstants;
 use Magento\Framework\Exception\LocalizedException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -197,6 +198,7 @@ class QueryGuardTest extends TestCase
      * @param string $sql
      * @return void
      */
+    #[DataProvider('executableCommentProvider')]
     public function testRejectsExecutableComments(string $sql): void
     {
         $this->assertRejected($sql, 'executable comment');
@@ -298,6 +300,7 @@ class QueryGuardTest extends TestCase
      * @param string $sql
      * @return void
      */
+    #[DataProvider('allowedLeadingKeywordProvider')]
     public function testAcceptsAllowedLeadingKeywords(string $sql): void
     {
         $this->assertNotSame('', $this->guard()->assertReadOnly($sql));
@@ -322,6 +325,7 @@ class QueryGuardTest extends TestCase
      * @param string $sql
      * @return void
      */
+    #[DataProvider('rejectedLeadingTokenProvider')]
     public function testRejectsDisallowedLeadingToken(string $sql): void
     {
         $this->assertRejected($sql, 'must begin with');
@@ -421,6 +425,7 @@ class QueryGuardTest extends TestCase
      * @param string $keyword
      * @return void
      */
+    #[DataProvider('deniedKeywordProvider')]
     public function testRejectsDeniedKeyword(string $sql, string $keyword): void
     {
         $this->assertRejected($sql, $keyword);
@@ -513,6 +518,7 @@ class QueryGuardTest extends TestCase
      * @param string $sql
      * @return void
      */
+    #[DataProvider('parenlessServerInfoKeywordProvider')]
     public function testRejectsParenlessServerInfoKeyword(string $sql): void
     {
         $this->assertRejected($sql, 'not permitted');
@@ -686,6 +692,7 @@ class QueryGuardTest extends TestCase
      * @param string $sql
      * @return void
      */
+    #[DataProvider('allowedFunctionQueryProvider')]
     public function testAcceptsAllowlistedFunctionsAndStructuralParentheses(string $sql): void
     {
         $this->assertSame($sql . ' LIMIT 100', $this->guard()->assertReadOnly($sql));
@@ -765,6 +772,7 @@ class QueryGuardTest extends TestCase
      * @param string $table
      * @return void
      */
+    #[DataProvider('deniedTableProvider')]
     public function testProtectedTableIsRefusedWhenTheOperatorAllowlistsIt(string $sql, string $table): void
     {
         $this->expectException(LocalizedException::class);
@@ -784,6 +792,7 @@ class QueryGuardTest extends TestCase
      * @param string $prefix
      * @return void
      */
+    #[DataProvider('prefixedExactProtectedProvider')]
     public function testPrefixExactProtectedTableIsRefusedInEverySpelling(
         string $sql,
         string $expectedFragment,
@@ -821,6 +830,7 @@ class QueryGuardTest extends TestCase
      * @param string $sql
      * @return void
      */
+    #[DataProvider('releasedFalsePositiveProvider')]
     public function testColumnsMerelyContainingAProtectedWordAreReadable(string $sql): void
     {
         $this->assertSame($sql . ' LIMIT 100', $this->guard()->assertReadOnly($sql));
@@ -864,6 +874,7 @@ class QueryGuardTest extends TestCase
      * @param string $table
      * @return void
      */
+    #[DataProvider('deniedTableProvider')]
     public function testRejectsDeniedTable(string $sql, string $table): void
     {
         $this->assertRejected($sql, $table);
@@ -1064,6 +1075,7 @@ class QueryGuardTest extends TestCase
      * @param string $column
      * @return void
      */
+    #[DataProvider('deniedColumnProvider')]
     public function testRejectsDeniedColumn(string $sql, string $column): void
     {
         $this->assertRejected($sql, $column);
@@ -1501,6 +1513,7 @@ class QueryGuardTest extends TestCase
      * @param string $table
      * @return void
      */
+    #[DataProvider('unlistedTablePositionProvider')]
     public function testRejectsUnlistedTableInEveryTablePosition(string $sql, string $table): void
     {
         $this->assertRejected($sql, $table);
@@ -1682,6 +1695,7 @@ class QueryGuardTest extends TestCase
      * @param string $sql
      * @return void
      */
+    #[DataProvider('nonTableIdentifierProvider')]
     public function testAliasesAndCteNamesDoNotNeedAllowlisting(string $sql): void
     {
         $this->assertNotSame('', $this->guard()->assertReadOnly($sql));
@@ -1832,6 +1846,7 @@ class QueryGuardTest extends TestCase
      * @param string $sql
      * @return void
      */
+    #[DataProvider('tableStatementProvider')]
     public function testRejectsTableStatement(string $sql): void
     {
         $this->assertRejected($sql, 'TABLE');
@@ -1931,6 +1946,7 @@ class QueryGuardTest extends TestCase
      * @param string $sql
      * @return void
      */
+    #[DataProvider('selfReferencingCteProvider')]
     public function testRejectsSelfReferenceInsideANonRecursiveCteBody(string $sql): void
     {
         $this->assertRejected($sql, 'cataloginventory_stock_item');
@@ -2015,6 +2031,7 @@ class QueryGuardTest extends TestCase
      * @param string $sql
      * @return void
      */
+    #[DataProvider('strayCteListContinuationProvider')]
     public function testStrayCommaCannotRegisterACteOutsideAWithList(string $sql): void
     {
         $guard = $this->guard(100, 1000, ['cms_page', 't', 't2']);
@@ -2044,6 +2061,7 @@ class QueryGuardTest extends TestCase
      * @param string $sql
      * @return void
      */
+    #[DataProvider('functionArgumentFromProvider')]
     public function testFromInsideFunctionArgumentsIsNotATablePosition(string $sql): void
     {
         $this->assertSame($sql . ' LIMIT 100', $this->guard()->assertReadOnly($sql));
@@ -2097,6 +2115,7 @@ class QueryGuardTest extends TestCase
      * @param string $protectedName
      * @return void
      */
+    #[DataProvider('backtickSmugglingProvider')]
     public function testDoubledBacktickCannotSmuggleAProtectedTable(string $sql, string $protectedName): void
     {
         $this->assertRejectedBy(

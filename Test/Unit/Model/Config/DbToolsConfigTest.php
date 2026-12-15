@@ -17,6 +17,7 @@ use Magebit\McpDbTools\Model\Sql\TableReferenceScanner;
 use Magebit\McpDbTools\Model\TableAccessPolicy;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\App\DeploymentConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class DbToolsConfigTest extends TestCase
@@ -64,6 +65,7 @@ class DbToolsConfigTest extends TestCase
      * @param list<string> $expected
      * @return void
      */
+    #[DataProvider('tableListProvider')]
     public function testAllowedTablesParsing(mixed $raw, array $expected): void
     {
         $config = $this->config([DbToolsConfig::XML_PATH_ALLOWED_TABLES => $raw]);
@@ -124,6 +126,7 @@ class DbToolsConfigTest extends TestCase
      * @param array<string, string> $expected
      * @return void
      */
+    #[DataProvider('tableAclMapProvider')]
     public function testTableAclMapParsing(mixed $raw, array $expected): void
     {
         $config = $this->config([DbToolsConfig::XML_PATH_TABLE_ACL_MAP => $raw]);
@@ -155,6 +158,7 @@ class DbToolsConfigTest extends TestCase
      * @param int $expected
      * @return void
      */
+    #[DataProvider('positiveIntProvider')]
     public function testDefaultRowsFallsBackSafely(mixed $raw, int $expected): void
     {
         $config = $this->config([DbToolsConfig::XML_PATH_DEFAULT_ROWS => $raw]);

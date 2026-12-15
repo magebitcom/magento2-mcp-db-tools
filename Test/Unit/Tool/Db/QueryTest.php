@@ -24,6 +24,7 @@ use Magento\Framework\App\DeploymentConfig;
 use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\DB\Adapter\AdapterInterface;
 use Magento\Framework\Exception\LocalizedException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -1153,6 +1154,7 @@ class QueryTest extends TestCase
      * @param mixed $query
      * @return void
      */
+    #[DataProvider('unresolvableArgumentProvider')]
     public function testNothingResolvableYieldsAnEmptyListNeverABlankResource(mixed $query): void
     {
         $resources = $this->tool()->getContextualAclResources(['query' => $query]);
@@ -1262,6 +1264,7 @@ class QueryTest extends TestCase
      * @param string $fragment
      * @return void
      */
+    #[DataProvider('descriptionRuleProvider')]
     public function testDescriptionStatesTheRulesTheLlmCannotDiscover(string $fragment): void
     {
         self::assertStringContainsStringIgnoringCase($fragment, $this->tool()->getDescription());
@@ -1270,7 +1273,7 @@ class QueryTest extends TestCase
     /**
      * @return array<string, array{string}>
      */
-    public function descriptionRuleProvider(): array
+    public static function descriptionRuleProvider(): array
     {
         return [
             'read only' => ['read-only'],
