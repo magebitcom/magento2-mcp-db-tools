@@ -249,6 +249,7 @@ class DbToolsConfigTest extends TestCase
         self::assertInstanceOf(\SimpleXMLElement::class, $xml);
 
         $values = $xml->xpath('/config/default/magebit_mcp_db_tools/general/table_acl_map');
+        self::assertIsArray($values);
         self::assertNotEmpty($values, 'etc/config.xml declares no table_acl_map default.');
 
         $scopeConfig = $this->createMock(ScopeConfigInterface::class);
@@ -266,6 +267,7 @@ class DbToolsConfigTest extends TestCase
         self::assertInstanceOf(\SimpleXMLElement::class, $xml);
 
         $resources = $xml->xpath('//section[@id="magebit_mcp_db_tools"]/resource');
+        self::assertIsArray($resources);
         self::assertNotEmpty($resources);
         self::assertSame('Magebit_McpDbTools::config', (string) $resources[0]);
     }
